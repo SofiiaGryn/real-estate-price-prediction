@@ -10,9 +10,6 @@ model = joblib.load("model.pkl")
 
 app = FastAPI(title="Portugal Real Estate Price Predictor")
 
-# --- Fixed category lists ---
-# IMPORTANT: fill these in with the ACTUAL unique values from your training data.
-# Get them with: X_train_t['District'].unique().tolist(), etc.
 VALID_DISTRICTS = [
     "Lisboa",
     "Porto",
