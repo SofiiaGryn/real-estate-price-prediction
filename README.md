@@ -1,6 +1,8 @@
-# DS.v2.5.3.2.5
-
 # Portugal Real Estate Price Prediction
+
+**Live demo (web app):** https://real-estate-price-prediction-sofiiish.streamlit.app/
+
+The project is deployed and ready to use: open the link above, fill in a property's characteristics, and get a predicted market value instantly, no setup or installation needed. (If the app has been idle, it may show a "wake up" button first, so just click it and wait a few seconds.)
 
 **Live API:** https://real-estate-service-599002306349.europe-west1.run.app
 
@@ -16,6 +18,7 @@ We are working for **Portugal Real Estate Brokers**. Their goal is to identify *
 4. **Statistical inference** — defined the target population and sample, fixed a significance level (α = 0.05), and formally tested several hypotheses (e.g. coastal vs. inland pricing, island vs. continental pricing, effect of construction year) using t-tests/z-tests with explicit H₀/H₁, assumption checks, and confidence intervals.
 5. **Modeling** — trained and compared multiple machine learning models to predict `Price` from all other features, including baseline models, tree-based ensembles (XGBoost, LightGBM), hyperparameter tuning, ablation studies, and model selection based on cross-validated performance (MAPE/RMSLE, R²).
 6. **Deployment** — packaged the final fitted model behind a FastAPI service, containerized it with Docker, and deployed it to Google Cloud Run as a public HTTPS endpoint.
+7. **User interface** — built a Streamlit web app on top of the API, deployed on Streamlit Community Cloud, so anyone can request a prediction from a simple form instead of crafting `curl` requests.
 
 ## Best model
 Best model: XGBoost (final tuned pipeline, evaluated on the held-out test set)
@@ -53,7 +56,9 @@ XGBoost was selected over the linear-family baselines (Linear/Ridge/Lasso/KNN) a
 │   ├── transformers.py              # Custom pipeline transformers (ColumnDropper, GroupMedianImputer)
 │   ├── model.pkl                    # Final fitted model pipeline
 │   ├── requirements.txt             # Pinned Python dependencies
-│   └── Dockerfile                   # Container build instructions
+│   ├── Dockerfile                   # Container build instructions
+│   └── ui/
+│       └── streamlit_app.py         # Streamlit web interface (calls the live API's /predict endpoint)
 │
 ├── libs/
 │   ├── modeling.py                  # Modeling helper functions (training, evaluation, tuning)
@@ -68,6 +73,14 @@ XGBoost was selected over the linear-family baselines (Linear/Ridge/Lasso/KNN) a
 ## How to Test It
 
 The model is already deployed and live — no setup needed, just an internet connection.
+
+### 0. Try It in the Browser (easiest)
+
+Open the web app: https://real-estate-price-prediction-sofiiish.streamlit.app/
+
+Fill in the property's details (district, city, town, type, energy certificate, areas, rooms, etc.), click **Predict**, and the estimated price appears. Optional fields can be left empty.
+
+Prefer the command line, or want to integrate the model into your own code? Use the API directly, as described below.
 
 **Live API base URL:** https://real-estate-service-599002306349.europe-west1.run.app
 
@@ -143,3 +156,12 @@ docker run -p 8080:8080 real-estate-model
 ```
 
 Then run the same `curl` commands above, replacing the live URL with `http://localhost:8080`. Stop the container with `Ctrl+C` when done.
+
+### Optional: Run the Web App Locally
+
+```bash
+pip install streamlit requests
+streamlit run deployment/ui/streamlit_app.py
+```
+
+By default, the app calls the live API, so no local API is needed.
